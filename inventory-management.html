@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management System</title>
+  <style>
+    :root {
+      --background-color: #f4f6fb;
+      --card-background: #ffffff;
+      --primary-text: #1a1f36;
+      --secondary-text: #5a6473;
+      --accent-color: #4c6ef5;
+      --border-color: #dfe3ec;
+      --table-header: #eef1f8;
+      --danger-color: #d64545;
+      --success-color: #2f9e44;
+      --shadow: 0 18px 40px rgba(31, 51, 71, 0.08);
+      font-size: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--background-color);
+      color: var(--primary-text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1f3b86, #4c6ef5);
+      color: #fff;
+      padding: clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4rem);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(20, 37, 70, 0.25);
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: clamp(1rem, 2vw, 1.1rem);
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 45rem;
+      margin-inline: auto;
+      line-height: 1.6;
+    }
+
+    main {
+      padding: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 6vw, 6rem);
+      display: grid;
+      gap: clamp(2rem, 4vw, 3rem);
+    }
+
+    .category {
+      background: var(--card-background);
+      border-radius: 20px;
+      padding: clamp(1.5rem, 3vw, 2rem);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .category-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .category-header h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.2vw, 1.8rem);
+      font-weight: 600;
+      color: var(--primary-text);
+    }
+
+    .category-subtitle {
+      margin: 0;
+      color: var(--secondary-text);
+      font-size: 0.95rem;
+    }
+
+    .shipping-highlight {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .margin-control {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .margin-control label {
+      font-weight: 600;
+      color: var(--secondary-text);
+      font-size: 0.95rem;
+    }
+
+    .margin-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .margin-input {
+      width: 6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      font-size: 1rem;
+      color: var(--primary-text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .margin-input:focus {
+      border-color: var(--accent-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.2);
+    }
+
+    .margin-display {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    thead {
+      background: var(--table-header);
+    }
+
+    th, td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.95rem;
+      color: var(--secondary-text);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--primary-text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.82rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      font-size: 0.95rem;
+      color: var(--primary-text);
+      background-color: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      margin: 0;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.2);
+    }
+
+    .value {
+      font-weight: 600;
+      color: var(--primary-text);
+    }
+
+    .value.positive {
+      color: var(--success-color);
+    }
+
+    .value.negative {
+      color: var(--danger-color);
+    }
+
+    .actions {
+      text-align: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .add-item {
+      align-self: flex-end;
+      padding: 0.7rem 1.4rem;
+      background: linear-gradient(135deg, #4c6ef5, #5f7ff5);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(76, 110, 245, 0.26);
+    }
+
+    .add-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(76, 110, 245, 0.3);
+    }
+
+    .remove-row {
+      padding: 0.45rem 0.9rem;
+      background: rgba(214, 69, 69, 0.12);
+      color: var(--danger-color);
+      border-radius: 999px;
+    }
+
+    .remove-row:hover {
+      background: rgba(214, 69, 69, 0.18);
+      transform: translateY(-1px);
+    }
+
+    @media (min-width: 768px) {
+      .category-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        text-align: left;
+      }
+
+      .category {
+        padding: 1.5rem;
+      }
+
+      .table-wrapper {
+        border-radius: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Inventory Management Dashboard</h1>
+    <p>Track product details, adjust margins, and monitor profitability in real-time across your bags, shoes, and accessories collections.</p>
+  </header>
+
+  <main>
+    <section class="category" data-category="bags" data-shipping="30">
+      <div class="category-header">
+        <div>
+          <h2>Bags</h2>
+          <p class="category-subtitle">Standard shipping cost: <span class="shipping-highlight"></span> per item.</p>
+        </div>
+        <div class="margin-control">
+          <label for="margin-bags">Margin (%)</label>
+          <div class="margin-input-wrapper">
+            <input type="number" id="margin-bags" class="margin-input" value="25" min="0" step="0.5">
+            <span class="margin-display">25%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Product Code</th>
+              <th>Cost (RMB)</th>
+              <th>Cost (AUD)</th>
+              <th>Sales Price</th>
+              <th>Shipping Cost</th>
+              <th>Number of Items</th>
+              <th>Location</th>
+              <th>Profit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <button type="button" class="add-item">+ Add Bag</button>
+    </section>
+
+    <section class="category" data-category="shoes" data-shipping="30">
+      <div class="category-header">
+        <div>
+          <h2>Shoes</h2>
+          <p class="category-subtitle">Standard shipping cost: <span class="shipping-highlight"></span> per item.</p>
+        </div>
+        <div class="margin-control">
+          <label for="margin-shoes">Margin (%)</label>
+          <div class="margin-input-wrapper">
+            <input type="number" id="margin-shoes" class="margin-input" value="20" min="0" step="0.5">
+            <span class="margin-display">20%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Product Code</th>
+              <th>Cost (RMB)</th>
+              <th>Cost (AUD)</th>
+              <th>Sales Price</th>
+              <th>Shipping Cost</th>
+              <th>Number of Items</th>
+              <th>Location</th>
+              <th>Profit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <button type="button" class="add-item">+ Add Pair</button>
+    </section>
+
+    <section class="category" data-category="accessories" data-shipping="5">
+      <div class="category-header">
+        <div>
+          <h2>Accessories</h2>
+          <p class="category-subtitle">Standard shipping cost: <span class="shipping-highlight"></span> per item.</p>
+        </div>
+        <div class="margin-control">
+          <label for="margin-accessories">Margin (%)</label>
+          <div class="margin-input-wrapper">
+            <input type="number" id="margin-accessories" class="margin-input" value="15" min="0" step="0.5">
+            <span class="margin-display">15%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Product Code</th>
+              <th>Cost (RMB)</th>
+              <th>Cost (AUD)</th>
+              <th>Sales Price</th>
+              <th>Shipping Cost</th>
+              <th>Number of Items</th>
+              <th>Location</th>
+              <th>Profit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <button type="button" class="add-item">+ Add Accessory</button>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <tr class="inventory-row">
+      <td data-label="Brand"><input type="text" class="text-input" placeholder="Brand"></td>
+      <td data-label="Product Code"><input type="text" class="text-input" placeholder="Code"></td>
+      <td data-label="Cost (RMB)"><input type="number" min="0" step="0.01" class="number-input cost-rmb" placeholder="0.00"></td>
+      <td data-label="Cost (AUD)"><input type="number" min="0" step="0.01" class="number-input cost-aud" placeholder="0.00"></td>
+      <td data-label="Sales Price"><span class="sales-price value">—</span></td>
+      <td data-label="Shipping Cost"><span class="shipping-cost value">—</span></td>
+      <td data-label="Number of Items"><input type="number" min="0" step="1" class="number-input quantity" placeholder="0"></td>
+      <td data-label="Location"><input type="text" class="text-input" placeholder="Storage location"></td>
+      <td data-label="Profit"><span class="profit-value value">—</span></td>
+      <td class="actions" data-label="Actions"><button type="button" class="remove-row">Remove</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const currencyFormatter = new Intl.NumberFormat('en-AU', {
+        style: 'currency',
+        currency: 'AUD',
+        minimumFractionDigits: 2,
+      });
+
+      const formatCurrency = (amount) => currencyFormatter.format(amount);
+
+      const updateValueColor = (element, amount) => {
+        element.classList.remove('positive', 'negative');
+        if (amount > 0) {
+          element.classList.add('positive');
+        } else if (amount < 0) {
+          element.classList.add('negative');
+        }
+      };
+
+      const initializeCategory = (section) => {
+        const shipping = parseFloat(section.dataset.shipping) || 0;
+        const marginInput = section.querySelector('.margin-input');
+        const marginDisplay = section.querySelector('.margin-display');
+        const tbody = section.querySelector('tbody');
+        const addButton = section.querySelector('.add-item');
+        const shippingHighlight = section.querySelector('.shipping-highlight');
+
+        if (shippingHighlight) {
+          shippingHighlight.textContent = formatCurrency(shipping);
+        }
+
+        const getMargin = () => {
+          const value = parseFloat(marginInput.value);
+          return Number.isFinite(value) ? value / 100 : 0;
+        };
+
+        const refreshMarginDisplay = () => {
+          const value = parseFloat(marginInput.value);
+          const displayValue = Number.isFinite(value) ? value.toFixed(1) : '0.0';
+          marginDisplay.textContent = `${displayValue}%`;
+        };
+
+        const recalculateRow = (row) => {
+          const costAudField = row.querySelector('.cost-aud');
+          const salesPriceField = row.querySelector('.sales-price');
+          const profitField = row.querySelector('.profit-value');
+          const shippingField = row.querySelector('.shipping-cost');
+
+          const costAudValue = parseFloat(costAudField.value);
+          const hasCost = Number.isFinite(costAudValue);
+
+          shippingField.textContent = formatCurrency(shipping);
+
+          if (!hasCost) {
+            salesPriceField.textContent = '—';
+            profitField.textContent = '—';
+            profitField.classList.remove('positive', 'negative');
+            return;
+          }
+
+          const salesPrice = costAudValue * (1 + getMargin());
+          const profit = salesPrice - costAudValue - shipping;
+
+          salesPriceField.textContent = formatCurrency(salesPrice);
+          profitField.textContent = formatCurrency(profit);
+          updateValueColor(profitField, profit);
+        };
+
+        const attachRowEvents = (row) => {
+          const costAudField = row.querySelector('.cost-aud');
+          const removeButton = row.querySelector('.remove-row');
+
+          costAudField.addEventListener('input', () => recalculateRow(row));
+          removeButton.addEventListener('click', () => row.remove());
+        };
+
+        const addRow = () => {
+          const template = document.getElementById('row-template');
+          const clone = template.content.firstElementChild.cloneNode(true);
+          tbody.appendChild(clone);
+          attachRowEvents(clone);
+          recalculateRow(clone);
+          const firstField = clone.querySelector('input');
+          if (firstField) {
+            requestAnimationFrame(() => firstField.focus());
+          }
+        };
+
+        addButton.addEventListener('click', addRow);
+
+        marginInput.addEventListener('input', () => {
+          refreshMarginDisplay();
+          tbody.querySelectorAll('.inventory-row').forEach((row) => recalculateRow(row));
+        });
+
+        refreshMarginDisplay();
+        addRow();
+      };
+
+      document.querySelectorAll('.category').forEach((section) => initializeCategory(section));
+    });
+  </script>
+</body>
+</html>
